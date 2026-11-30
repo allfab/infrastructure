@@ -1,16 +1,18 @@
-- resource_template: https://particulier.edf.fr/services/rest/referentiel/searchTempoStore?dateRelevant={{now().strftime("%Y-%m-%d")}}
+# The former particulier.edf.fr endpoints (searchTempoStore, getNbTempoDays) no longer answer.
+# Same sensors, same values (TEMPO_BLEU / TEMPO_BLANC / TEMPO_ROUGE, NON_DEFINI before RTE's announcement),
+# read from a free keyless JSON API based on RTE data: https://jourtempo.fr/api/
+- resource: https://jourtempo.fr/api/v1/tempo.json
   scan_interval: 3600
   sensor:
     - name: "EDF Tempo Demain"
-      value_template: "{{ value_json.couleurJourJ1 }}"
+      value_template: >-
+        {% set c = value_json.demain.code %}{{ 'NON_DEFINI' if c not in ['bleu', 'blanc', 'rouge'] else 'TEMPO_' ~ c | upper }}
     - name: "EDF Tempo Aujourd'hui"
-      value_template: "{{ value_json.couleurJourJ }}"
-- resource: https://particulier.edf.fr/services/rest/referentiel/getNbTempoDays?TypeAlerte=TEMPO
-  scan_interval: 3600
-  sensor:
+      value_template: >-
+        {% set c = value_json.aujourdhui.code %}{{ 'NON_DEFINI' if c not in ['bleu', 'blanc', 'rouge'] else 'TEMPO_' ~ c | upper }}
     - name: "EDF Tempo Jours Rouge restants"
-      value_template: "{{ value_json.PARAM_NB_J_ROUGE }}"
+      value_template: "{{ value_json.saison.compteurs.rouge.restants }}"
     - name: "EDF Tempo Jours Blanc restants"
-      value_template: "{{ value_json.PARAM_NB_J_BLANC }}"
+      value_template: "{{ value_json.saison.compteurs.blanc.restants }}"
     - name: "EDF Tempo Jours Bleu restants"
-      value_template: "{{ value_json.PARAM_NB_J_BLEU }}"
+      value_template: "{{ value_json.saison.compteurs.bleu.restants }}"
